@@ -540,6 +540,75 @@
       .pts{ font-size:14px; }
       .stats{ font-size:10px; }
     }
+    /* ===== Alignment polish ===== */
+    /* one shared content width for podium, tape and standings */
+    .container{ padding-top:200px; }
+    body::before{ height:140px; }
+    .eyebrow{ margin-bottom:34px; }
+
+    /* podium: 3 equal columns spanning the full width */
+    .podium{
+      display:grid;
+      grid-template-columns:repeat(3, minmax(0, 1fr));
+      align-items:end;
+      gap:16px;
+    }
+    .player{
+      max-width:none;
+      width:100%;
+      padding:34px 12px 0;
+      justify-content:flex-start;
+    }
+    .player.first{ padding-top:34px; height:300px; }
+    .player.second{ height:266px; }
+    .player.third{ height:240px; }
+    .crown{ top:-26px; }
+    /* base plate fills whatever is left, so every avatar sits the same distance from its card top */
+    .step{ flex:1 1 auto; min-height:34px; height:auto !important; }
+
+    /* standings rows: rank | avatar | name + stats | points */
+    .row{
+      grid-template-columns:auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        "lead name  pts"
+        "lead stats pts";
+      column-gap:16px;
+      row-gap:7px;
+    }
+    .rankWrap{ grid-area:lead; align-self:center; }
+    .nameBlock, .nameLine{ display:contents; }
+    .teamName{ grid-area:name; align-self:end; }
+    .stats{ grid-area:stats; align-self:start; }
+    .pts{ grid-area:pts; align-self:center; text-align:right; min-width:72px; }
+    .listHeader{ padding-left:22px; }
+
+    @media (max-width:768px){
+      .container{ padding-top:160px; }
+      body::before{ height:115px; }
+      .podium{ gap:8px; }
+      .player, .player.first{ padding-top:26px; }
+      .player.first{ height:236px; }
+      .player.second{ height:208px; }
+      .player.third{ height:188px; }
+      .crown{ top:-22px; }
+      .row{ column-gap:12px; }
+      .pts{ min-width:60px; }
+    }
+
+    @media (max-width:480px){
+      .container{ padding-top:130px; }
+      body::before{ height:110px; }
+      .eyebrowLogo{ width:170px; }
+      .player, .player.first{ padding:24px 6px 0; }
+      .step{ width:calc(100% + 12px); margin:0 -6px; }
+      .player.first{ height:212px; }
+      .player.second{ height:186px; }
+      .player.third{ height:168px; }
+      .row{ column-gap:10px; padding:12px 14px; }
+      .listHeader{ padding-left:14px; }
+      .pts{ min-width:0; }
+      .pts::after{ display:block; margin-top:2px; }
+    }
   </style>
 </head>
 
