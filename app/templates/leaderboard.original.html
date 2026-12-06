@@ -1,0 +1,1005 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>FC26 Leaderboard</title>
+
+  <style>
+    :root{
+      --bg:#070b16;
+
+      --ps-blue:#1d4ed8;
+      --ps-blue-soft:#60a5fa;
+      --ps-indigo:#4f46e5;
+      --ps-violet:#7c3aed;
+      --ps-cyan:#38bdf8;
+
+      --text:#ffffff;
+      --muted:#a7b0c3;
+      --line:rgba(255,255,255,.10);
+
+      --accent:#7fb3ff;
+
+      --gold:#fbbf24;
+      --silver:#cbd5e1;
+      --bronze:#fb923c;
+
+      --radius:16px;
+      --shadow:0 18px 50px rgba(0,0,0,.45);
+
+      --win:#34d399;
+      --draw:#aeb8c9;
+      --loss:#fb7185;
+
+      --gd:#8b5cf6;
+      --gf:#38bdf8;
+      --ga:#f59e0b;
+      --played:#22d3ee;
+    }
+
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      min-height:100vh;
+      overflow-x:hidden;
+      background-color:#071225;
+      background-image:
+        linear-gradient(180deg, rgba(9,20,60,.52) 0%, rgba(8,19,55,.66) 26%, rgba(6,18,37,.82) 62%, rgba(5,14,28,.94) 100%),
+        radial-gradient(1100px 700px at 12% 0%, rgba(58,130,246,.24), transparent 55%),
+        radial-gradient(850px 560px at 90% 78%, rgba(79,70,229,.16), transparent 48%),
+        radial-gradient(700px 420px at 52% 100%, rgba(56,189,248,.06), transparent 44%),
+        url("/static/fc26_bg.jpg");
+      background-size:
+        cover,
+        auto,
+        auto,
+        auto,
+        cover;
+      background-position:
+        center,
+        center,
+        center,
+        center,
+        center top;
+      background-repeat:no-repeat;
+      background-attachment:scroll;
+    }
+
+    .container{
+      position:relative;
+      z-index:1;
+      max-width:980px;
+      margin:0 auto;
+      padding:26px 18px 70px;
+    }
+
+    /* ===== Floating menu button ===== */
+    .fc-menu-toggle{
+      position:fixed;
+      top:18px;
+      left:18px;
+      z-index:1200;
+      width:46px;
+      height:46px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(10,18,40,.78);
+      backdrop-filter:blur(12px);
+      -webkit-backdrop-filter:blur(12px);
+      color:#ffffff;
+      font-size:22px;
+      cursor:pointer;
+      box-shadow:0 12px 30px rgba(0,0,0,.35);
+      transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
+    }
+
+    .fc-menu-toggle:hover{
+      transform:translateY(-1px);
+      border-color:rgba(96,165,250,.55);
+      background:rgba(15,25,55,.9);
+      box-shadow:0 16px 36px rgba(0,0,0,.42);
+    }
+
+    /* ===== Sidebar ===== */
+    .fc-side-nav{
+      position:fixed;
+      top:0;
+      left:0;
+      width:min(320px, 86vw);
+      height:100vh;
+      z-index:1300;
+      transform:translateX(-100%);
+      transition:transform .28s ease;
+      background:
+        linear-gradient(180deg, rgba(8,16,40,.94), rgba(7,11,22,.96)),
+        radial-gradient(circle at top left, rgba(59,130,246,.18), transparent 35%);
+      backdrop-filter:blur(18px);
+      -webkit-backdrop-filter:blur(18px);
+      border-right:1px solid rgba(255,255,255,.08);
+      box-shadow:18px 0 40px rgba(0,0,0,.38);
+      padding:18px 16px 24px;
+    }
+
+    .fc-side-nav.open{
+      transform:translateX(0);
+    }
+
+    .fc-side-nav__header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:18px;
+      padding-bottom:14px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+
+    .fc-side-nav__title{
+      color:#ffffff;
+      font-weight:800;
+      font-size:1.05rem;
+      letter-spacing:.02em;
+    }
+
+    .fc-side-nav__close{
+      width:38px;
+      height:38px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.05);
+      color:#fff;
+      font-size:24px;
+      line-height:1;
+      cursor:pointer;
+    }
+
+    .fc-side-nav__links{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    .fc-side-nav__link{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:14px 14px;
+      border-radius:14px;
+      text-decoration:none;
+      color:#eaf1ff;
+      font-weight:700;
+      background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.08);
+      transition:background .18s ease, border-color .18s ease, transform .18s ease;
+    }
+
+    .fc-side-nav__link:hover{
+      transform:translateX(2px);
+      background:rgba(59,130,246,.12);
+      border-color:rgba(96,165,250,.42);
+    }
+
+    .fc-side-nav__link.active{
+      background:linear-gradient(180deg, rgba(37,99,235,.20), rgba(59,130,246,.10));
+      border-color:rgba(96,165,250,.52);
+      box-shadow:inset 0 0 0 1px rgba(125, 177, 255, .08);
+    }
+
+    .fc-side-nav__backdrop{
+      position:fixed;
+      inset:0;
+      z-index:1250;
+      background:rgba(0,0,0,.45);
+      opacity:0;
+      pointer-events:none;
+      transition:opacity .22s ease;
+    }
+
+    .fc-side-nav__backdrop.show{
+      opacity:1;
+      pointer-events:auto;
+    }
+
+    body.menu-open{
+      overflow:hidden;
+    }
+
+    /* ===== Hero composition ===== */
+    .hero{
+      text-align:center;
+      margin-bottom:28px;
+      padding-top:8px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+    }
+
+    .eyebrow{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      margin-bottom:14px;
+    }
+
+    .eyebrowLogo{
+      width:140px;
+      height:auto;
+      object-fit:contain;
+      display:block;
+      opacity:.95;
+      filter:drop-shadow(0 0 14px rgba(255,255,255,.08));
+    }
+
+    .heroTitle{
+      margin:0;
+      font-size:42px;
+      line-height:1.05;
+      font-weight:900;
+      letter-spacing:-0.02em;
+      max-width:760px;
+      text-wrap:balance;
+      background:linear-gradient(90deg, #ffffff 0%, #dbeafe 40%, #8fb8ff 100%);
+      -webkit-background-clip:text;
+      background-clip:text;
+      -webkit-text-fill-color:transparent;
+      color:transparent;
+      text-shadow:0 6px 24px rgba(0,0,0,.22);
+    }
+
+    .heroSub{
+      margin-top:14px;
+      max-width:600px;
+      color:var(--muted);
+      font-size:15px;
+      line-height:1.65;
+      text-wrap:pretty;
+      text-shadow:0 4px 18px rgba(0,0,0,.18);
+    }
+
+    /* ===== Podium ===== */
+    .podiumCard{
+      background:linear-gradient(180deg, rgba(15,23,42,.58), rgba(15,23,42,.42));
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:18px;
+      margin-bottom:18px;
+      overflow:hidden;
+      backdrop-filter:blur(10px);
+    }
+
+    .podium{
+      display:flex;
+      align-items:flex-end;
+      justify-content:center;
+      gap:18px;
+      padding:6px 4px 2px;
+    }
+
+    .player{
+      flex:1;
+      min-width:0;
+      max-width:170px;
+      text-align:center;
+      padding:12px 10px;
+      border-radius:14px;
+      background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.07);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.03);
+    }
+
+    .player.first{
+      transform:translateY(-6px);
+      background:linear-gradient(180deg, rgba(251,191,36,.10), rgba(255,255,255,.04));
+      border-color:rgba(251,191,36,.24);
+    }
+
+    .avatarWrap{
+      position:relative;
+      width:74px;
+      height:74px;
+      margin:0 auto 10px;
+    }
+
+    .avatarCircle{
+      width:74px;
+      height:74px;
+      border-radius:50%;
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border:2px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.06);
+      box-shadow:0 0 0 4px rgba(255,255,255,.03);
+    }
+
+    .avatarCircle img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+
+    .initials{
+      font-weight:900;
+      letter-spacing:.04em;
+      font-size:18px;
+      text-transform:uppercase;
+    }
+
+    .second .avatarCircle{
+      border-color:rgba(203,213,225,.65);
+      box-shadow:0 0 0 4px rgba(203,213,225,.10);
+    }
+
+    .third .avatarCircle{
+      border-color:rgba(251,146,60,.65);
+      box-shadow:0 0 0 4px rgba(251,146,60,.10);
+    }
+
+    .first .avatarWrap{
+      width:94px;
+      height:94px;
+    }
+
+    .first .avatarCircle{
+      width:94px;
+      height:94px;
+      border-color:rgba(251,191,36,.75);
+      box-shadow:0 0 0 5px rgba(251,191,36,.12);
+    }
+
+    .first .initials{
+      font-size:20px;
+    }
+
+    .crown{
+      position:absolute;
+      top:-10px;
+      left:50%;
+      transform:translateX(-50%);
+      background:rgba(251,191,36,.18);
+      border:1px solid rgba(251,191,36,.35);
+      border-radius:999px;
+      padding:4px 8px;
+      font-size:14px;
+      line-height:1;
+      backdrop-filter:blur(6px);
+    }
+
+    .pname{
+      font-size:13px;
+      font-weight:900;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+
+    .ppoints{
+      margin-top:4px;
+      font-size:12px;
+      color:var(--accent);
+      font-weight:900;
+      font-variant-numeric:tabular-nums;
+      text-shadow:0 0 10px rgba(127,179,255,.35);
+    }
+
+    /* ===== Standings ===== */
+    .listCard{
+      background:linear-gradient(180deg, rgba(10,18,35,.70), rgba(10,18,35,.52));
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      backdrop-filter:blur(10px);
+    }
+
+    .listHeader{
+      padding:12px 14px;
+      border-bottom:1px solid var(--line);
+      background:rgba(10,13,22,.55);
+      color:var(--muted);
+      font-size:12px;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+    }
+
+    .row{
+      display:grid;
+      grid-template-columns:110px minmax(0, 1fr);
+      gap:10px;
+      align-items:center;
+      padding:14px 16px;
+      border-bottom:1px solid rgba(255,255,255,.07);
+    }
+
+    .row:last-child{border-bottom:none;}
+
+    .row:hover{
+      background:rgba(255,255,255,.04);
+    }
+
+    .rankWrap{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width:0;
+    }
+
+    .rank{
+      width:56px;
+      height:38px;
+      border-radius:999px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(255,255,255,.06);
+      font-weight:900;
+      font-variant-numeric:tabular-nums;
+      flex-shrink:0;
+    }
+
+    .rowAvatar{
+      width:52px;
+      height:52px;
+      border-radius:50%;
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(255,255,255,.06);
+      box-shadow:0 0 0 3px rgba(255,255,255,.03);
+      flex-shrink:0;
+    }
+
+    .rowAvatar img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+
+    .rowAvatar .initials{
+      font-size:16px;
+    }
+
+    .row.r1 .rank{ border-color:rgba(251,191,36,.40); background:rgba(251,191,36,.10); }
+    .row.r2 .rank{ border-color:rgba(203,213,225,.35); background:rgba(203,213,225,.08); }
+    .row.r3 .rank{ border-color:rgba(251,146,60,.35); background:rgba(251,146,60,.08); }
+
+    .nameBlock{
+      min-width:0;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+
+    .nameLine{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      min-width:0;
+    }
+
+    .teamName{
+      font-weight:900;
+      font-size:15px;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+      min-width:0;
+    }
+
+    .pts{
+      font-weight:900;
+      color:var(--accent);
+      font-variant-numeric:tabular-nums;
+      white-space:nowrap;
+      flex-shrink:0;
+      text-shadow:0 0 12px rgba(127,179,255,.36);
+    }
+
+    .stats{
+      color:var(--muted);
+      font-size:13px;
+      font-variant-numeric:tabular-nums;
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+
+    .chip{
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(255,255,255,.05);
+      padding:4px 8px;
+      border-radius:999px;
+      white-space:nowrap;
+      color:var(--muted);
+    }
+
+    .chip.played{
+      color:var(--played);
+      border-color:rgba(34,211,238,.24);
+      background:rgba(34,211,238,.10);
+    }
+
+    .chip.win{
+      color:var(--win);
+      border-color:rgba(52,211,153,.28);
+      background:rgba(52,211,153,.10);
+    }
+
+    .chip.draw{
+      color:var(--draw);
+      border-color:rgba(174,184,201,.22);
+      background:rgba(174,184,201,.08);
+    }
+
+    .chip.loss{
+      color:var(--loss);
+      border-color:rgba(251,113,133,.24);
+      background:rgba(251,113,133,.10);
+    }
+
+    /* ===== Tablet / Mobile ===== */
+    @media (max-width:768px){
+      .container{
+        max-width:560px;
+        padding:18px 14px 50px;
+      }
+
+      .fc-menu-toggle{
+        top:14px;
+        left:14px;
+        width:42px;
+        height:42px;
+        border-radius:12px;
+        font-size:20px;
+      }
+
+      .hero{
+        margin-bottom:22px;
+      }
+
+      .eyebrow{
+        margin-bottom:10px;
+      }
+
+      .eyebrowLogo{
+        width:110px;
+      }
+
+      .heroTitle{
+        font-size:28px;
+        line-height:1.15;
+        padding:0 8px;
+      }
+
+      .heroSub{
+        font-size:14px;
+        max-width:100%;
+        padding:0 12px;
+      }
+
+      .podiumCard{
+        padding:12px;
+      }
+
+      .podium{
+        display:grid;
+        grid-template-columns:repeat(3, minmax(0, 1fr));
+        align-items:end;
+        gap:12px;
+        padding:0;
+      }
+
+      .player{
+        max-width:none;
+        width:100%;
+        padding:10px 8px 12px;
+      }
+
+      .player.first{
+        transform:translateY(-4px);
+      }
+
+      .avatarWrap{
+        width:62px;
+        height:62px;
+        margin:0 auto 8px;
+      }
+
+      .avatarCircle{
+        width:62px;
+        height:62px;
+      }
+
+      .first .avatarWrap{
+        width:80px;
+        height:80px;
+      }
+
+      .first .avatarCircle{
+        width:80px;
+        height:80px;
+      }
+
+      .pname{
+        font-size:11px;
+      }
+
+      .ppoints{
+        font-size:11px;
+      }
+
+      .row{
+        grid-template-columns:90px minmax(0, 1fr);
+        padding:12px 14px;
+      }
+
+      .rank{
+        width:44px;
+        height:34px;
+      }
+
+      .rowAvatar{
+        width:46px;
+        height:46px;
+      }
+
+      .teamName{
+        font-size:14px;
+      }
+
+      .stats{
+        font-size:12px;
+        gap:6px;
+      }
+
+      .chip{
+        padding:4px 7px;
+      }
+    }
+
+    @media (max-width:480px){
+      .container{
+        padding:16px 12px 42px;
+      }
+
+      .heroTitle{
+        font-size:25px;
+        line-height:1.1;
+      }
+
+      .heroSub{
+        font-size:13px;
+        line-height:1.6;
+        padding:0 4px;
+      }
+
+      .podium{
+        gap:10px;
+      }
+
+      .player{
+        border-radius:12px;
+        padding:10px 6px 12px;
+      }
+
+      .avatarWrap{
+        width:58px;
+        height:58px;
+      }
+
+      .avatarCircle{
+        width:58px;
+        height:58px;
+      }
+
+      .first .avatarWrap{
+        width:74px;
+        height:74px;
+      }
+
+      .first .avatarCircle{
+        width:74px;
+        height:74px;
+      }
+
+      .first .initials{
+        font-size:18px;
+      }
+
+      .initials{
+        font-size:15px;
+      }
+
+      .rowAvatar{
+        width:34px;
+        height:34px;
+      }
+
+      .rowAvatar .initials{
+        font-size:11px;
+      }
+
+      .pname{
+        font-size:10px;
+      }
+
+      .ppoints{
+        font-size:10px;
+      }
+
+      .crown{
+        top:-8px;
+        font-size:12px;
+        padding:3px 7px;
+      }
+    }
+
+    @media (max-width:380px){
+      .eyebrowLogo{
+        width:90px;
+      }
+
+      .heroTitle{
+        font-size:24px;
+      }
+
+      .heroSub{
+        font-size:13px;
+      }
+
+      .podium{
+        gap:8px;
+      }
+
+      .player{
+        padding:8px 5px 10px;
+      }
+
+      .avatarWrap{
+        width:54px;
+        height:54px;
+      }
+
+      .avatarCircle{
+        width:54px;
+        height:54px;
+      }
+
+      .first .avatarWrap{
+        width:68px;
+        height:68px;
+      }
+
+      .first .avatarCircle{
+        width:68px;
+        height:68px;
+      }
+
+      .rank{
+        width:40px;
+        height:32px;
+      }
+
+      .row{
+        grid-template-columns:82px minmax(0, 1fr);
+        gap:8px;
+        padding:11px 12px;
+      }
+
+      .rowAvatar{
+        width:32px;
+        height:32px;
+      }
+
+      .rowAvatar .initials{
+        font-size:10px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <button class="fc-menu-toggle" id="fcMenuToggle" aria-label="Open menu">☰</button>
+
+  <aside class="fc-side-nav" id="fcSideNav">
+    <div class="fc-side-nav__header">
+      <div class="fc-side-nav__title">FC26 Menu</div>
+      <button class="fc-side-nav__close" id="fcMenuClose" aria-label="Close menu">×</button>
+    </div>
+
+    <nav class="fc-side-nav__links">
+      <a href="/" class="fc-side-nav__link active">🏆 Leaderboard</a>
+
+      <a
+        href="https://docs.google.com/spreadsheets/d/1LOFuZ1zpEifeUcn20TSZ89Athfm75SAQfs9RgMhOGx4/edit?usp=sharing"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="fc-side-nav__link"
+      >
+        📊 H2H Records
+      </a>
+
+      <!-- <a
+        href="https://docs.google.com/spreadsheets/d/1LOFuZ1zpEifeUcn20TSZ89Athfm75SAQfs9RgMhOGx4/edit?gid=2066599862#gid=2066599862"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="fc-side-nav__link"
+      >
+        ⚽ Match Sheet
+      </a> -->
+<!-- 
+      <a
+        href="https://docs.google.com/spreadsheets/d/1LOFuZ1zpEifeUcn20TSZ89Athfm75SAQfs9RgMhOGx4/edit?gid=2066599862#gid=2066599862"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="fc-side-nav__link"
+      >
+        🎁 Reward Announcement
+      </a> -->
+    </nav>
+  </aside>
+
+  <div class="fc-side-nav__backdrop" id="fcMenuBackdrop"></div>
+
+  <div class="container">
+    <div class="hero">
+      <div class="eyebrow">
+        <img src="/static/fc26_logo_white.svg" alt="FC26 Logo" class="eyebrowLogo">
+      </div>
+
+      <h1 class="heroTitle">FC26 Monthly Challenge Ladder</h1>
+
+      <p class="heroSub">
+        Compete against every registered player during each 2-week round. After 4 weeks, the top challenger claims the reward.
+      </p>
+    </div>
+
+    <div class="podiumCard">
+      <div class="podium">
+
+        {% if table|length >= 2 %}
+        <div class="player second">
+          <div class="avatarWrap">
+            <div class="avatarCircle" data-name="{{ table[1].name }}">
+              {% if table[1].avatar_url %}
+                <img src="{{ table[1].avatar_url }}" alt="{{ table[1].name }}">
+              {% else %}
+                <span class="initials">{{ (table[1].name or '?')[:2]|upper }}</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="pname">{{ table[1].name }}</div>
+          <div class="ppoints">{{ table[1].pts }} pts</div>
+        </div>
+        {% endif %}
+
+        {% if table|length >= 1 %}
+        <div class="player first">
+          <div class="avatarWrap">
+            <div class="crown">👑</div>
+            <div class="avatarCircle" data-name="{{ table[0].name }}">
+              {% if table[0].avatar_url %}
+                <img src="{{ table[0].avatar_url }}" alt="{{ table[0].name }}">
+              {% else %}
+                <span class="initials">{{ (table[0].name or '?')[:2]|upper }}</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="pname">{{ table[0].name }}</div>
+          <div class="ppoints">{{ table[0].pts }} pts</div>
+        </div>
+        {% endif %}
+
+        {% if table|length >= 3 %}
+        <div class="player third">
+          <div class="avatarWrap">
+            <div class="avatarCircle" data-name="{{ table[2].name }}">
+              {% if table[2].avatar_url %}
+                <img src="{{ table[2].avatar_url }}" alt="{{ table[2].name }}">
+              {% else %}
+                <span class="initials">{{ (table[2].name or '?')[:2]|upper }}</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="pname">{{ table[2].name }}</div>
+          <div class="ppoints">{{ table[2].pts }} pts</div>
+        </div>
+        {% endif %}
+
+      </div>
+    </div>
+
+    <div class="listCard">
+      <div class="listHeader">Standings</div>
+
+      {% for r in table %}
+      <div class="row r{{ r.rank }}">
+        <div class="rankWrap">
+          <div class="rank">{{ r.rank }}</div>
+
+          <div class="rowAvatar" data-name="{{ r.name }}">
+            {% if r.avatar_url %}
+              <img src="{{ r.avatar_url }}" alt="{{ r.name }}">
+            {% else %}
+              <span class="initials">{{ (r.name or '?')[:2]|upper }}</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="nameBlock">
+          <div class="nameLine">
+            <div class="teamName">{{ r.name }}</div>
+            <div class="pts">{{ r.pts }}</div>
+          </div>
+
+          <div class="stats">
+            <span class="chip played">P {{ r.w + r.d + r.l }}</span>
+            <span class="chip win">W {{ r.w }}</span>
+            <span class="chip draw">D {{ r.d }}</span>
+
+            <span class="chip loss">L {{ r.l }}</span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <script>
+    function hashColor(str){
+      let h = 0;
+      for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+      const hue = h % 360;
+      return `hsl(${hue} 70% 35%)`;
+    }
+
+    document.querySelectorAll('.avatarCircle, .rowAvatar').forEach(el => {
+      const img = el.querySelector('img');
+      if (img) {
+        img.addEventListener('error', () => {
+          const name = (el.dataset.name || '').trim();
+          el.innerHTML = `<span class="initials">${(name.slice(0,2) || '?').toUpperCase()}</span>`;
+          el.style.background = hashColor(name || 'FC');
+        });
+        return;
+      }
+      const name = (el.dataset.name || '').trim();
+      el.style.background = hashColor(name || 'FC');
+    });
+  </script>
+
+  <script>
+    const fcMenuToggle = document.getElementById("fcMenuToggle");
+    const fcMenuClose = document.getElementById("fcMenuClose");
+    const fcSideNav = document.getElementById("fcSideNav");
+    const fcMenuBackdrop = document.getElementById("fcMenuBackdrop");
+
+    function openFcMenu() {
+      fcSideNav.classList.add("open");
+      fcMenuBackdrop.classList.add("show");
+      document.body.classList.add("menu-open");
+    }
+
+    function closeFcMenu() {
+      fcSideNav.classList.remove("open");
+      fcMenuBackdrop.classList.remove("show");
+      document.body.classList.remove("menu-open");
+    }
+
+    if (fcMenuToggle) fcMenuToggle.addEventListener("click", openFcMenu);
+    if (fcMenuClose) fcMenuClose.addEventListener("click", closeFcMenu);
+    if (fcMenuBackdrop) fcMenuBackdrop.addEventListener("click", closeFcMenu);
+  </script>
+</body>
+</html>
