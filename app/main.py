@@ -33,6 +33,9 @@ def ensure_avatar_columns():
     existing_columns = {col["name"] for col in inspector.get_columns("teams")}
 
     with engine.begin() as conn:
+        if "avatar_url" not in existing_columns:
+            conn.execute(text("ALTER TABLE teams ADD COLUMN avatar_url VARCHAR"))
+
         if "avatar_blob" not in existing_columns:
             blob_type = "BYTEA" if engine.dialect.name == "postgresql" else "BLOB"
             conn.execute(text(f"ALTER TABLE teams ADD COLUMN avatar_blob {blob_type}"))
